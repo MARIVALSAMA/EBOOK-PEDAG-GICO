@@ -3,291 +3,685 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chatbot Aprendeaê Alagoinhas</title>
-    <!-- Carrega o Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Define a fonte Inter -->
+    <title>Ebook Interativo - Aprendeaê Alagoinhas</title>
+    <!-- Carrega o Tailwind CSS com o plugin de Tipografia -->
+    <script src="https://cdn.tailwindcss.com/3.4.1?plugins=typography"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Ícones (para a barra de pesquisa) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* Estilização da scrollbar */
         body {
             font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
         }
-        #chat-window::-webkit-scrollbar {
-            width: 8px;
+        /* Scrollbar customizada */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Scrollbar da Sidebar */
+        #sidebar-nav::-webkit-scrollbar-track { background: #f8fafc; } /* slate-50 */
+        
+        /* Altura total em telas maiores */
+        @media (min-width: 768px) {
+            #sidebar, #content-container {
+                height: 90vh;
+            }
         }
-        #chat-window::-webkit-scrollbar-track {
-            background: #f1f5f9; /* gray-100 */
-            border-radius: 10px;
+
+        /* --- ESTILOS INSTAGRAM --- */
+
+        /* Classe para o texto em gradiente */
+        .instagram-gradient-text {
+            background-image: linear-gradient(to right, #833ab4, #fd1d1d, #fcb045);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
         }
-        #chat-window::-webkit-scrollbar-thumb {
-            background: #94a3b8; /* gray-400 */
-            border-radius: 10px;
+
+        /* Classe para a borda em gradiente (Mascote) */
+        .instagram-gradient-border {
+            background: linear-gradient(to right, #833ab4, #fd1d1d, #fcb045);
+            padding: 3px; /* Controla a espessura da borda */
+            border-radius: 9999px; /* rounded-full */
         }
-        #chat-window::-webkit-scrollbar-thumb:hover {
-            background: #64748b; /* gray-500 */
+
+        /* Estilo do botão de navegação ativo */
+        .nav-button.active {
+            background-color: #f3f4f6; /* bg-gray-100 */
+            font-weight: 600; /* font-semibold */
         }
-        /* Classe para o "digitando..." */
-        .typing-indicator {
-            display: flex;
-            align-items: center;
-            padding: 8px 12px;
+        /* Aplica o gradiente no ícone e texto do item ativo */
+        .nav-button.active .nav-icon,
+        .nav-button.active .nav-text {
+            background-image: linear-gradient(to right, #833ab4, #fd1d1d, #fcb045);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
         }
-        .typing-indicator span {
-            height: 8px;
-            width: 8px;
-            background-color: #94a3b8;
-            border-radius: 50%;
-            display: inline-block;
-            margin: 0 2px;
-            animation: bounce 1.4s infinite both;
-        }
-        .typing-indicator span:nth-child(1) { animation-delay: 0.0s; }
-        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
-        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes bounce {
-            0%, 80%, 100% { transform: scale(0); }
-            40% { transform: scale(1.0); }
-        }
+        
+        /* --- FIM ESTILOS INSTAGRAM --- */
+
+        /* Classes de espaçamento para hierarquia do menu */
+        .level-0 { padding-left: 0.75rem; } /* 12px */
+        .level-1 { padding-left: 1.75rem; } /* 28px */
+        .level-2 { padding-left: 2.75rem; } /* 44px */
+        .level-3 { padding-left: 3.75rem; } /* 60px */
+        .level-4 { padding-left: 4.75rem; } /* 76px */
+
+        .level-text-0 { font-weight: 600; } /* Semibold */
+        .level-text-1 { font-weight: 500; } /* Medium */
+        .level-text-2 { font-weight: 400; } /* Regular */
+        .level-text-3 { font-weight: 400; } /* Regular */
+        .level-text-4 { font-weight: 400; font-style: italic; } /* Regular Italic */
+
     </style>
 </head>
-<body class="bg-gray-200 flex items-center justify-center min-h-screen text-base">
+<body class="bg-gray-100 flex items-center justify-center min-h-screen text-base p-4">
 
-    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden" style="height: 90vh;">
+    <!-- Container Principal -->
+    <div class="w-full max-w-md md:max-w-6xl bg-white rounded-2xl shadow-2xl flex flex-col md:flex-row overflow-hidden" style="height: 90vh;">
         
-        <!-- Cabeçalho do Chat -->
-        <header class="bg-blue-700 text-white p-4 shadow-md z-10">
-            <h1 class="text-xl font-bold text-center">Chatbot Aprendeaê Alagoinhas</h1>
-        </header>
-        
-        <!-- Contêiner do Mascote -->
-        <div class="flex justify-center items-center p-4 bg-white border-b border-gray-200">
-            <div class="mascot-container w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center shadow-lg border-4 border-white overflow-hidden">
-                <!-- 
-                  IMPORTANTE: Substitua o 'src' abaixo pelo link da imagem do seu mascote.
-                  Exemplo: src="https://seusite.com/imagem/mascote.png"
-                -->
-                <img 
-                  src="mascote.jpg" 
-                  alt="Mascote" 
-                  class="w-full h-full object-cover"
-                  onerror="this.outerHTML = '<div class=\'text-xs text-blue-800 font-semibold p-2 text-center\'>Seu Mascote Aqui</div>'"
-                >
+        <!-- Coluna da Esquerda: Mascote e Navegação/Pesquisa (MODO CLARO) -->
+        <aside id="sidebar" class="w-full md:w-1/3 lg:w-1/4 bg-white text-gray-800 flex flex-col rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none border-r border-gray-200">
+            
+            <!-- Cabeçalho do Mascote -->
+            <header class="p-4 flex items-center gap-3 border-b border-gray-200 flex-shrink-0">
+                <!-- Borda "Story" do Instagram -->
+                <div class="instagram-gradient-border flex-shrink-0">
+                    <div class="mascot-container w-16 h-16 bg-white rounded-full flex items-center justify-center overflow-hidden p-0.5">
+                        <img 
+                          src="mascote.jpg" 
+                          alt="Mascote" 
+                          class="w-full h-full object-cover rounded-full"
+                          onerror="this.outerHTML = '<div class=\'text-xs text-blue-800 font-semibold p-2 text-center\'>M</div>'"
+                        >
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">Aprendeaê</h2>
+                    <p class="text-sm text-gray-500">Ebook Interativo 2026</p>
+                </div>
+            </header>
+
+            <!-- Barra de Pesquisa -->
+            <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                <div class="w-full relative">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Pesquisar no ebook..." 
+                        autocomplete="off"
+                        class="w-full p-2 pl-9 border border-gray-300 bg-gray-100 text-gray-900 placeholder-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                    <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </div>
+                </div>
             </div>
+
+            <!-- Navegação / Sumário -->
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto w-full pt-2 pb-4 space-y-1">
+                <div id="navigation-links" class="flex flex-col gap-0 justify-center px-2">
+                    <!-- Links do sumário serão inseridos aqui pelo JS -->
+                </div>
+            </nav>
+
+        </aside>
+
+        <!-- Coluna da Direita: Conteúdo do Ebook -->
+        <div id="content-container" class="w-full md:w-2/3 lg:w-3/4 flex flex-col bg-gray-100 rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none">
+            <header class="bg-white text-gray-800 p-4 shadow-sm border-b border-gray-200 z-0 flex-shrink-0">
+                <!-- Título com Gradiente -->
+                <h1 id="content-title" class="text-xl md:text-2xl font-bold text-center text-gray-700 instagram-gradient-text">
+                    Apresentação
+                </h1>
+            </header>
+
+            <!-- Janela de Conteúdo -->
+            <main id="content-area-wrapper" class="flex-1 p-4 md:p-6 overflow-y-auto">
+                <!-- O plugin 'prose' aplica estilos de ebook automaticamente -->
+                <article id="content-area" class="prose prose-lg lg:prose-xl max-w-none bg-white p-6 md:p-10 rounded-lg shadow-sm">
+                    <!-- Conteúdo do ebook será inserido aqui pelo JS -->
+                </article>
+            </main>
         </div>
 
-        <!-- Janela do Chat -->
-        <main id="chat-window" class="flex-1 p-4 overflow-y-auto bg-gray-100 flex flex-col space-y-3">
-            <!-- Mensagens do chat serão inseridas aqui -->
-        </main>
-
-        <!-- Botões de Sugestão -->
-        <div id="suggestions" class="p-3 bg-white border-t border-gray-200 flex flex-wrap gap-2 justify-center overflow-y-auto" style="max-height: 110px;">
-            <!-- Sugestões serão inseridas aqui -->
-        </div>
-
-        <!-- Formulário de Entrada -->
-        <footer class="bg-white p-4 border-t border-gray-200">
-            <form id="chat-form" class="flex">
-                <input 
-                    type="text" 
-                    id="message-input" 
-                    placeholder="Digite sua dúvida aqui..." 
-                    autocomplete="off"
-                    class="flex-1 p-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                <button 
-                    type="submit"
-                    class="bg-blue-600 text-white p-3 rounded-r-lg hover:bg-blue-700 transition duration-300 flex items-center justify-center"
-                >
-                    <!-- Ícone de Envio (SVG) -->
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                </button>
-            </form>
-        </footer>
     </div>
 
     <script>
-        // --- BASE DE CONHECIMENTO (Alimentada pelos seus documentos) ---
+        // --- BASE DE CONHECIMENTO (Conteúdo do Ebook com base no novo sumário) ---
         
-        const knowledgeBase = {
-            "saudacao": "Olá! Eu sou o assistente virtual do programa **Aprendeaê Alagoinhas**. Estou aqui para tirar suas dúvidas sobre as Diretrizes Pedagógicas de 2026. Como posso ajudar?",
-            
-            "aprendeae": "O **Aprendeaê Alagoinhas** é o programa institucional da SEDUC (formalizado pela Portaria Nº 39/2025). \n\nNosso compromisso é com a **Aprendizagem na Idade Certa** e a **Garantia do Direito de Aprender** para cada estudante da nossa Rede Municipal - da Educação Infantil ao Ensino Fundamental e nas modalidades da EJA, Educação Especial, Povos e Comunidades Tradicionais e Educação do Campo.",
-            
-            "eixos": "O programa **Aprendeaê Alagoinhas** está estruturado em **6 eixos estratégicos**:\n1.  Gestão da Aprendizagem Ativa\n2.  Gestão da Inclusão e Equidade\n3.  Gestão da Formação Continuada\n4.  Gestão da Integração Escola-Família-Comunidade\n5.  Gestão da Tecnologia e Inovação\n6.  Gestão do Acompanhamento Escolar.",
-            
-            "desafios2026": "Para 2026, temos **dois grandes desafios pedagógicos** principais:\n\n* **1. Alfabetização como Prática Social:** Ensinar a ler e escrever com propósito, como uma ferramenta para atuar no mundo real (baseado em Délia Lerner, Emília Ferreiro e Ana Teberosky).\n* **2. Recomposição das Aprendizagens:** Um processo intencional e com diagnóstico para identificar e preencher lacunas de conhecimento dos estudantes, usando percursos flexíveis e engajadores.",
-            
-            "tcts": "Os **TCTs (Temas Contemporâneos Transversais)** são a nossa principal estratégia! São temas como Cidadania, Meio Ambiente, Cultura Digital, Economia e Saúde. \n\nEles são a **'força propulsora'** para desenvolver as 10 competências da BNCC/RCA e tornar a aprendizagem (como a leitura e a escrita) mais significativa e conectada com a vida real dos estudantes.",
-            
-            "macroareas_tcts": "Os TCTs são divididos em **6 macroáreas** principais, de acordo com a BNCC:\n1.  Cidadania e Civismo\n2.  Ciência e Tecnologia\n3.  Economia\n4.  Meio Ambiente\n5.  Multiculturalismo\n6.  Saúde.",
-            
-            "proposta_pedagogica": "A **Proposta Pedagógica 2026-2028** (o 'Caderno de Orientações') está sendo construída por Grupos de Trabalho (GTs) da SEDUC. \n\nO foco principal dela é mostrar **como usar os TCTs** para garantir a alfabetização e a recomposição das aprendizagens. Ela trará sugestões didáticas, como Sequências de Práticas Inspiradoras, que poderão ser acessadas por QR Code!",
-
-            "gts": "A elaboração do caderno está dividida em Grupos de Trabalho (GTs). Por exemplo:\n* **GT1 (Sistematização):** Cuida da estrutura geral, capa, texto de apresentação e as 10 Competências.\n* **GT2 (Liderança):** Foca na Organização Didática e como trabalhar os TCTs.\n* **GT3 (DIE):** Trabalha a relação do Aprendeaê com o RCA e os TCTs em Alagoinhas.\n* **GT4:** Cria o instrumento de diagnóstico para as escolas.\n* **GT5:** Organiza o seminário de troca de experiências.\n* **GT6 (Designer):** Cuida da parte visual e design.",
-
-            "agradecimento": "Eu que agradeço! Se tiver mais alguma dúvida, é só perguntar. 😊",
-
-            "default": "Desculpe, ainda estou aprendendo e não tenho essa informação. 🤖 \n\nTente perguntar de outra forma sobre:\n* O programa 'Aprendeaê'\n* Os 'TCTs' (Temas Transversais)\n* Os 'desafios de 2026'\n* Os 'eixos do programa'"
+        const ebookContent = {
+            // Nível 0
+            "apresentacao": {
+                title: "1. Apresentação",
+                level: 0,
+                icon: "book-open-text",
+                content: `
+                    <p>Olá! Eu sou o mascote do <strong>Aprendeaê Alagoinhas</strong>. 👋</p>
+                    <p>Este é o nosso Ebook Interativo, criado para ser o seu guia principal sobre as <strong>Diretrizes Pedagógicas de 2026</strong>.</p>
+                    <p>Aqui, você encontrará tudo sobre nosso programa, nossos objetivos e as estratégias que vamos usar para fortalecer a educação em nossa rede.</p>
+                    <p>Use o menu ao lado para navegar pelos capítulos ou a barra de pesquisa para encontrar um tópico específico. Boa leitura!</p>
+                `
+            },
+            "introducao": {
+                title: "2. Introdução",
+                level: 0,
+                icon: "file-text",
+                content: `
+                    <h2>2. Introdução</h2>
+                    <p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>
+                    <p>Aqui será detalhada a introdução das Diretrizes Pedagógicas, alinhada ao programa Aprendeaê Alagoinhas e aos seus eixos estratégicos.</p>
+                `
+            },
+            "cronograma": {
+                title: "3. Cronograma para o Início do Ano Letivo",
+                level: 0,
+                icon: "calendar-days",
+                content: `
+                    <h2>3. Cronograma para o Início do Ano Letivo</h2>
+                    <p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>
+                    <p>Esta seção detalhará as datas e ações importantes que marcam o início do ano letivo de 2026.</p>
+                `
+            },
+            // Nível 1 (Dentro de Cronograma)
+            "cronograma_pre_jornada": {
+                title: "3.1 Pré-Jornada",
+                level: 1,
+                icon: "calendar-clock",
+                content: `<h3>3.1 Pré-Jornada</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "cronograma_jornada": {
+                title: "3.2 Jornada",
+                level: 1,
+                icon: "calendar-check",
+                content: `<h3>3.2 Jornada</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "cronograma_reunioes": {
+                title: "3.3 Reuniões de Alinhamento",
+                level: 1,
+                icon: "users",
+                content: `<h3>3.3 Reuniões de Alinhamento</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "cronograma_calendario": {
+                title: "3.4 Calendário Escolar",
+                level: 1,
+                icon: "calendar",
+                content: `<h3>3.4 Calendário Escolar</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 0
+            "orientacoes_gerais": {
+                title: "4. Orientações Gerais",
+                level: 0,
+                icon: "settings",
+                content: `<h2>4. Orientações Gerais</h2><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 1 (Dentro de Orientações)
+            "orientacoes_ppp": {
+                title: "4.1 Atualização do PPP",
+                level: 1,
+                icon: "file-check-2",
+                content: `<h3>4.1 Atualização do PPP</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "orientacoes_busca_ativa": {
+                title: "4.2 Protocolo de Busca Ativa",
+                level: 1,
+                icon: "user-search",
+                content: `<h3>4.2 Protocolo de Busca Ativa</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "orientacoes_pda": {
+                title: "4.3 Plano de Desenvolvimento de Aprendizagem",
+                level: 1,
+                icon: "file-cog",
+                content: `<h3>4.3 Plano de Desenvolvimento de Aprendizagem</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "orientacoes_acompanhamento": {
+                title: "4.4 Acompanhamento Escolar",
+                level: 1,
+                icon: "eye",
+                content: `<h3>4.4 Acompanhamento Escolar</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "orientacoes_celulares": {
+                title: "4.5 Uso de Celulares nas Unidades Escolares",
+                level: 1,
+                icon: "smartphone-off",
+                content: `<h3>4.5 Uso de Celulares nas Unidades Escolares</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "orientacoes_transicao": {
+                title: "4.6 Transição entre as Etapas de Ensino",
+                level: 1,
+                icon: "arrow-right-left",
+                content: `<h3>4.6 Transição entre as Etapas de Ensino</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "orientacoes_itinerancia": {
+                title: "4.7 Situação de Itinerância",
+                level: 1,
+                icon: "bus-front",
+                content: `<h3>4.7 Situação de Itinerância</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 0
+            "programas_projetos": {
+                title: "5. Programas e Projetos",
+                level: 0,
+                icon: "package-check",
+                content: `<h2>5. Programas e Projetos</h2><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 1 (Dentro de Programas)
+            "programas_federal": {
+                title: "5.1 Âmbito Federal",
+                level: 1,
+                icon: "landmark",
+                content: `<h3>5.1 Âmbito Federal</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "programas_estadual": {
+                title: "5.2 Âmbito Estadual",
+                level: 1,
+                icon: "building-2",
+                content: `<h3>5.2 Âmbito Estadual</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "programas_municipal": {
+                title: "5.3 Âmbito Municipal — Projeto de Leitura",
+                level: 1,
+                icon: "book-marked",
+                content: `<h3>5.3 Âmbito Municipal — Projeto de Leitura</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "programas_institucional": {
+                title: "5.4 Âmbito Institucional",
+                level: 1,
+                icon: "school",
+                content: `<h3>5.4 Âmbito Institucional</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 0
+            "ensino_fundamental": {
+                title: "6. Ensino Fundamental",
+                level: 0,
+                icon: "graduation-cap",
+                content: `
+                    <h2>6. Ensino Fundamental</h2>
+                    <p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>
+                    <p>Esta seção aborda a organização, estrutura e currículo do Ensino Fundamental, dividido em Anos Iniciais e Anos Finais.</p>
+                `
+            },
+            // Nível 1 (Dentro de Ensino Fundamental)
+            "ef_organizacao": {
+                title: "Organização e estrutura do Ensino Fundamental",
+                level: 1,
+                icon: "network",
+                content: `<h3>Organização e estrutura do Ensino Fundamental</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_curriculo": {
+                title: "Currículo",
+                level: 1,
+                icon: "book",
+                content: `<h3>Currículo</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_anos_iniciais": {
+                title: "6.1 Anos Iniciais",
+                level: 1,
+                icon: "figma",
+                content: `<h3>6.1 Anos Iniciais</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 2 (Dentro de Anos Iniciais)
+            "ef_ai_curriculo": {
+                title: "6.1.1 Currículo",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.1.1 Currículo</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p><p>(Ao final, inserir link RCA)</p>`
+            },
+            "ef_ai_planejamento": {
+                title: "6.1.2 Planejamento em Rede",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.1.2 Planejamento em Rede</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_avaliacao": {
+                title: "6.1.3 Avaliação da Aprendizagem",
+                level: 2,
+                icon: "clipboard-list",
+                content: `<h3>6.1.3 Avaliação da Aprendizagem</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 3 (Dentro de Avaliação AI)
+            "ef_ai_aval_escola": {
+                title: "• Avaliações da aprendizagem na escola",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>Avaliações da aprendizagem na escola</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_aval_externas": {
+                title: "• Avaliações Externas",
+                level: 3,
+                icon: "file-pie-chart",
+                content: `<h3>Avaliações Externas</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 4 (Dentro de Avaliações Externas AI)
+            "ef_ai_aval_saeb": {
+                title: "– Federal: SAEB",
+                level: 4,
+                icon: "dot",
+                content: `<h3>Avaliação Externa - Federal: SAEB</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_aval_sabe": {
+                title: "– Estadual: SABE",
+                level: 4,
+                icon: "dot",
+                content: `<h3>Avaliação Externa - Estadual: SABE</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_aval_saev": {
+                title: "– Municipal: SAEV",
+                level: 4,
+                icon: "dot",
+                content: `<h3>Avaliação Externa - Municipal: SAEV</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 2 (Dentro de Anos Iniciais)
+            "ef_ai_conselho": {
+                title: "6.1.4 Conselho de Classe",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.1.4 Conselho de Classe</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_rec_paralela": {
+                title: "6.1.5 Recuperação Paralela",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.1.5 Recuperação Paralela</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_recomposicao": {
+                title: "6.1.6 Recomposição de Aprendizagem",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.1.6 Recomposição de Aprendizagem</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_ai_rec_final": {
+                title: "6.1.7 Recuperação Final",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.1.7 Recuperação Final</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 1 (Dentro de Ensino Fundamental)
+            "ef_anos_finais": {
+                title: "6.2 Anos Finais",
+                level: 1,
+                icon: "user-round-check",
+                content: `<h3>6.2 Anos Finais</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 2 (Dentro de Anos Finais)
+            "ef_af_curriculo": {
+                title: "6.2.1 Currículo",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.2.1 Currículo</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 3 (Dentro de Currículo AF)
+            "ef_af_curriculo_elementos": {
+                title: "• Organizador Curricular: Elementos Fundamentais",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>Organizador Curricular: Elementos Fundamentais</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 2 (Dentro de Anos Finais)
+            "ef_af_orientacoes": {
+                title: "6.2.2 Orientações Didáticas para a Jornada do Professor",
+                level: 2,
+                icon: "clipboard-list",
+                content: `<h3>6.2.2 Orientações Didáticas para a Jornada do Professor</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 3 (Dentro de Orientações AF)
+            "ef_af_orientacoes_regencia": {
+                title: "• Foco na Regência: Integridade e Vínculo",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>Foco na Regência: Integridade e Vínculo</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_orientacoes_ac": {
+                title: "• Atividade Complementar (AC): Nosso Tempo de Criação Coletiva",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>Atividade Complementar (AC): Nosso Tempo de Criação Coletiva</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_orientacoes_planejamento": {
+                title: "• Orientação para um Planejamento Colaborativo e Inspirador",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>Orientação para um Planejamento Colaborativo e Inspirador</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_orientacoes_sentido": {
+                title: "• O Sentido Final da Organização",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>O Sentido Final da Organização</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 2 (Dentro de Anos Finais)
+            "ef_af_avaliacao": {
+                title: "6.2.3 Avaliação da Aprendizagem",
+                level: 2,
+                icon: "clipboard-list",
+                content: `<h3>6.2.3 Avaliação da Aprendizagem</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 3 (Dentro de Avaliação AF)
+            "ef_af_aval_internas": {
+                title: "• Avaliações Internas",
+                level: 3,
+                icon: "check-square",
+                content: `<h3>Avaliações Internas</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_aval_externas": {
+                title: "• Avaliações Externas",
+                level: 3,
+                icon: "file-pie-chart",
+                content: `<h3>Avaliações Externas</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 4 (Dentro de Avaliações Externas AF)
+            "ef_af_aval_saeb": {
+                title: "– Federal: SAEB",
+                level: 4,
+                icon: "dot",
+                content: `<h3>Avaliação Externa - Federal: SAEB</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_aval_sabe": {
+                title: "– Estadual: SABE",
+                level: 4,
+                icon: "dot",
+                content: `<h3>Avaliação Externa - Estadual: SABE</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_aval_saev": {
+                title: "– Municipal: SAEV",
+                level: 4,
+                icon: "dot",
+                content: `<h3>Avaliação Externa - Municipal: SAEV</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            // Nível 2 (Dentro de Anos Finais)
+            "ef_af_conselho": {
+                title: "6.2.4 Conselho de Classe",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.2.4 Conselho de Classe</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_rec_paralela": {
+                title: "6.2.5 Recuperação Paralela",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.2.5 Recuperação Paralela</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_recomposicao": {
+                title: "6.2.6 Recomposição de Aprendizagem",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.2.6 Recomposição de Aprendizagem</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            },
+            "ef_af_rec_final": {
+                title: "6.2.7 Recuperação Final",
+                level: 2,
+                icon: "chevron-right",
+                content: `<h3>6.2.7 Recuperação Final</h3><p><em>Conteúdo para este tópico ainda não foi escrito.</em></p>`
+            }
         };
 
-        const suggestions = [
-            "O que é o programa Aprendeaê?",
-            "O que são TCTs?",
-            "Quais os eixos do Aprendeaê?",
-            "Quais os desafios para 2026?",
-            "Como será a proposta pedagógica?",
-            "Quais as macroáreas dos TCTs?"
-        ];
+        // --- LÓGICA DO EBOOK INTERATIVO ---
 
-        // --- LÓGICA DO CHATBOT ---
-
-        const chatWindow = document.getElementById('chat-window');
-        const chatForm = document.getElementById('chat-form');
-        const messageInput = document.getElementById('message-input');
-        const suggestionsContainer = document.getElementById('suggestions');
-
-        // Evento de envio do formulário
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const message = messageInput.value.trim();
-            if (message) {
-                displayMessage(message, 'user');
-                messageInput.value = '';
-                respondTo(message);
-            }
-        });
-
-        // Evento de clique nas sugestões
-        suggestionsContainer.addEventListener('click', (e) => {
-            if (e.target.tagName === 'BUTTON') {
-                const message = e.target.innerText;
-                displayMessage(message, 'user');
-                respondTo(message);
-            }
-        });
+        const contentTitle = document.getElementById('content-title');
+        const contentArea = document.getElementById('content-area');
+        const searchInput = document.getElementById('search-input');
+        const navLinksContainer = document.getElementById('navigation-links');
 
         /**
-         * Adiciona uma mensagem à janela do chat.
-         * @param {string} message - O texto da mensagem.
-         * @param {string} sender - 'user' ou 'bot'.
+         * Exibe um conteúdo na tela principal
+         * @param {string} key - A chave do objeto ebookContent
          */
-        function displayMessage(message, sender) {
-            const messageElement = document.createElement('div');
-            messageElement.classList.add('p-3', 'rounded-lg', 'max-w-sm', 'lg:max-w-lg', 'shadow-sm', 'break-words', 'leading-relaxed');
-            
-            // Converte markdown simples (negrito e listas)
-            message = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            message = message.replace(/\n\* (.*?)/g, '<br>• $1');
-            message = message.replace(/\n(\d+)\. (.*?)/g, '<br>$1. $2');
-
-            messageElement.innerHTML = message;
-
-            if (sender === 'user') {
-                messageElement.classList.add('bg-blue-600', 'text-white', 'self-end', 'rounded-br-none');
-            } else {
-                messageElement.classList.add('bg-white', 'text-gray-800', 'self-start', 'rounded-bl-none', 'border', 'border-gray-200');
+        function displayContent(key) {
+            const topic = ebookContent[key];
+            if (!topic) {
+                contentTitle.innerText = "Tópico não encontrado";
+                contentArea.innerHTML = "<h2>Erro</h2><p>Desculpe, não consegui encontrar esse assunto. Tente pesquisar por outro termo.</p>";
+                return;
             }
 
-            chatWindow.appendChild(messageElement);
-            scrollToBottom();
-        }
-
-        /**
-         * Exibe o indicador "digitando..."
-         */
-        function showTypingIndicator() {
-            const typingElement = document.createElement('div');
-            typingElement.id = 'typing-indicator';
-            typingElement.classList.add('typing-indicator', 'self-start');
-            typingElement.innerHTML = '<span></span><span></span><span></span>';
-            chatWindow.appendChild(typingElement);
-            scrollToBottom();
-        }
-
-        /**
-         * Remove o indicador "digitando..."
-         */
-        function removeTypingIndicator() {
-            const typingElement = document.getElementById('typing-indicator');
-            if (typingElement) {
-                chatWindow.removeChild(typingElement);
-            }
-        }
-
-        /**
-         * Processa a entrada do usuário e obtém uma resposta do bot.
-         * @param {string} userInput - O texto digitado pelo usuário.
-         */
-        function respondTo(userInput) {
-            showTypingIndicator();
-            const input = userInput.toLowerCase();
-            let response = knowledgeBase.default; // Resposta padrão
-
-            // Lógica de correspondência de palavras-chave
-            if (input.includes('ola') || input.includes('oi') || input.includes('bom dia') || input.includes('boa tarde')) {
-                response = knowledgeBase.saudacao;
-            } else if (input.includes('aprendeae') || input.includes('programa')) {
-                response = knowledgeBase.aprendeae;
-            } else if (input.includes('eixos') || input.includes('pilares')) {
-                response = knowledgeBase.eixos;
-            } else if (input.includes('desafios') || (input.includes('2026') && !input.includes('proposta'))) {
-                response = knowledgeBase.desafios2026;
-            } else if (input.includes('tct') || input.includes('temas')) {
-                response = knowledgeBase.tcts;
-            } else if (input.includes('macroareas') || input.includes('macro áreas') || (input.includes('quais') && input.includes('tcts'))) {
-                response = knowledgeBase.macroareas_tcts;
-            } else if (input.includes('proposta pedagógica') || input.includes('caderno') || (input.includes('como') && input.includes('2026'))) {
-                response = knowledgeBase.proposta_pedagogica;
-            } else if (input.includes('gt') || input.includes('grupos de trabalho')) {
-                response = knowledgeBase.gts;
-            } else if (input.includes('obrigado') || input.includes('obrigada') || input.includes('valeu')) {
-                response = knowledgeBase.agradecimento;
+            // Define o título do cabeçalho
+            contentTitle.innerText = topic.title;
+            // Limpa o gradiente e o adiciona apenas se for Nível 0 ou 1
+            contentTitle.classList.remove('instagram-gradient-text');
+            if (topic.level <= 1) {
+                contentTitle.classList.add('instagram-gradient-text');
             }
             
-            // Simula o tempo de "pensamento" do bot
-            setTimeout(() => {
-                removeTypingIndicator();
-                displayMessage(response, 'bot');
-            }, 1000 + Math.random() * 500); // 1 a 1.5 segundos
-        }
+            // Exibe o conteúdo do item clicado
+            contentArea.innerHTML = topic.content;
+            
+            // Rola o conteúdo para o topo
+            document.getElementById('content-area-wrapper').scrollTop = 0;
 
-        /**
-         * Rola a janela do chat para a última mensagem.
-         */
-        function scrollToBottom() {
-            chatWindow.scrollTop = chatWindow.scrollHeight;
-        }
+            // Atualiza o estado "ativo" no menu
+            document.querySelectorAll('#navigation-links button').forEach(button => {
+                const icon = button.querySelector('.nav-icon');
+                const span = button.querySelector('.nav-text');
 
-        /**
-         * Carrega as sugestões iniciais.
-         */
-        function loadSuggestions() {
-            suggestionsContainer.innerHTML = ''; // Limpa sugestões antigas
-            suggestions.forEach(suggestion => {
-                const button = document.createElement('button');
-                button.classList.add('bg-blue-50', 'text-blue-700', 'p-2', 'rounded-lg', 'text-sm', 'font-medium', 'hover:bg-blue-100', 'transition', 'duration-200', 'border', 'border-blue-200');
-                button.innerText = suggestion;
-                suggestionsContainer.appendChild(button);
+                if (button.dataset.key === key) {
+                    button.classList.add('active');
+                    icon?.classList.add('instagram-gradient-text');
+                    span?.classList.add('instagram-gradient-text');
+                } else {
+                    button.classList.remove('active');
+                    icon?.classList.remove('instagram-gradient-text');
+                    span?.classList.remove('instagram-gradient-text');
+                }
             });
         }
 
-        // --- INICIALIZAÇÃO DO CHAT ---
-        function initChat() {
-            // Exibe a saudação inicial do bot
-            setTimeout(() => {
-                displayMessage(knowledgeBase.saudacao, 'bot');
-            }, 500);
+        /**
+         * Gera os links do sumário (menu)
+         */
+        function populateNavigation() {
+            navLinksContainer.innerHTML = ''; // Limpa links antigos
             
-            // Carrega os botões de sugestão
-            loadSuggestions();
+            Object.keys(ebookContent).forEach(key => {
+                const topic = ebookContent[key];
+                const button = createNavButton(key, topic.title, topic.level, topic.icon);
+                navLinksContainer.appendChild(button);
+            });
+            
+            // Ativa os ícones DEPOIS que todos os botões foram adicionados
+            lucide.createIcons();
         }
 
-        // Inicia o chat quando a página carregar
-        document.addEventListener('DOMContentLoaded', initChat);
+        /**
+         * Helper para criar um botão do menu
+         * @param {string} key - A chave do conteúdo
+         * @param {string} title - O texto do botão
+         * @param {number} level - O nível de hierarquia (0, 1, 2, etc.)
+         * @param {string} iconName - O nome do ícone (ex: 'book-open')
+         */
+        function createNavButton(key, title, level, iconName) {
+             const button = document.createElement('button');
+                button.dataset.key = key; // Guarda a chave para o evento de clique
+                button.classList.add(
+                    'nav-button',
+                    'w-full', 
+                    'text-gray-600', 
+                    'p-2', 
+                    'rounded-md', 
+                    'text-sm', 
+                    'hover:bg-gray-100', 
+                    'hover:text-gray-900', 
+                    'transition', 
+                    'duration-200', 
+                    'text-left',
+                    'flex', // Adicionado para alinhar ícone
+                    'items-center', // Adicionado para alinhar ícone
+                    `level-${level}`, // Adiciona classe de espaçamento
+                    `level-text-${level}` // Adiciona classe de estilo de texto
+                );
+                
+                // Adiciona o ícone e o texto
+                const icon = iconName || (level > 0 ? 'chevron-right' : 'file'); // Ícone padrão
+                button.innerHTML = `
+                    <i data-lucide="${icon}" class="nav-icon w-4 h-4 mr-2 flex-shrink-0"></i>
+                    <span class="nav-text truncate">${title}</span>
+                `;
+                
+                return button;
+        }
+
+        /**
+         * Filtra o menu de navegação baseado na pesquisa
+         */
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            const allButtons = document.querySelectorAll('#navigation-links button');
+            
+            let firstMatch = null;
+            
+            allButtons.forEach(button => {
+                const title = button.innerText.toLowerCase();
+                const key = button.dataset.key;
+                // Busca no título e no conteúdo
+                const content = (ebookContent[key].content || "").toLowerCase();
+                
+                const isMatch = title.includes(query) || content.includes(query);
+                
+                if (isMatch) {
+                    button.style.display = 'flex'; // Mudado de 'block' para 'flex'
+                    if (!firstMatch) {
+                        firstMatch = key; // Armazena a primeira correspondência
+                    }
+                } else {
+                    button.style.display = 'none';
+                }
+            });
+            
+            // Se houver uma correspondência e o usuário não apagar a busca,
+            // exibe o primeiro resultado encontrado.
+            if (firstMatch && query) {
+                displayContent(firstMatch);
+            } else if (!query) {
+                // Se apagar a busca, volta pro início
+                displayContent('apresentacao');
+            }
+        }
+
+        // --- INICIALIZAÇÃO ---
+        
+        // Popula o menu de navegação (isso também chama createIcons())
+        populateNavigation();
+
+        // Exibe o conteúdo de boas-vindas (agora "Apresentação")
+        displayContent('apresentacao');
+        
+        // Adiciona o listener de clique para os links de navegação
+        navLinksContainer.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (button && button.dataset.key) {
+                displayContent(button.dataset.key);
+            }
+        });
+        
+        // Adiciona o listener de "digitação" (input) para a barra de pesquisa
+        searchInput.addEventListener('input', handleSearch);
+
     </script>
 </body>
 </html>
